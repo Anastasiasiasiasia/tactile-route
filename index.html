@@ -43,6 +43,24 @@
 
         /* Скрываем флаг Leaflet, оставляя только текст авторства */
         .leaflet-attribution-flag { display: none !important; }
+
+        /* Стили для приветственного окна */
+        #welcomeBox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 9999; display: flex;
+            align-items: center; justify-content: center;
+        }
+        #welcomeContent {
+            background: white; padding: 20px; border-radius: 10px;
+            max-width: 320px; width: 90%; font-family: sans-serif; text-align: left;
+        }
+        #welcomeContent h3 { margin-top: 0; color: #2E7D32; text-align: center; }
+        #welcomeContent p { font-size: 14px; color: #333; line-height: 1.4; margin-bottom: 10px; }
+        #welcomeContent button {
+            background: #2E7D32; color: white; border: none; padding: 10px;
+            width: 100%; border-radius: 5px; font-size: 16px; margin-top: 10px;
+            cursor: pointer; font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -50,6 +68,18 @@
 <div id="map"></div>
 
 <button id="installBtn">📲 Установить приложение</button>
+
+<!-- Приветственное окно с инструкцией -->
+<div id="welcomeBox">
+    <div id="welcomeContent">
+        <h3>👋 Добро пожаловать!</h3>
+        <p><b>Это «Тактильный маршрут» — прогулка для сенсорной перезагрузки.</b></p>
+        <p><b>Старт:</b> Точка №1 (Скамейка у фонтана).</p>
+        <p><b>Как проходить:</b> Нажми на точку ➔ Прослушай аудио ➔ Запусти таймер.</p>
+        <p>Выполняй задание, пока не выйдет время, и переходи к следующей точке.</p>
+        <button onclick="document.getElementById('welcomeBox').style.display = 'none'">Понятно, начать прогулку</button>
+    </div>
+</div>
 
 <script>
     // Инициализирую карту (центр по моим координатам)
@@ -104,6 +134,7 @@
             .bindPopup(popupContent);
     });
 
+    // Функция работы таймера (обратный отсчёт)
     function startTimer(seconds, displayId, btnElement) {
         var display = document.getElementById(displayId);
         var timeLeft = seconds;
@@ -133,7 +164,7 @@
                 // Звук для всех
                 var beep = new Audio("beep.mp3");
                 beep.volume = 0.5;
-                beep.play().catch(function() {}); // .catch чтобы не было ошибки, если iPhone заблокирует
+                beep.play().catch(function() {}); 
             }
         }, 1000);
     }
@@ -142,14 +173,12 @@
     let installPrompt = null;
     const installBtn = document.getElementById('installBtn');
 
-    // Браузер сообщает, что приложение можно установить — показываем кнопку
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         installPrompt = e;
         installBtn.style.display = 'block';
     });
 
-    // По нажатию на кнопку запускаем установку
     installBtn.addEventListener('click', async () => {
         if (!installPrompt) return;
         installPrompt.prompt();
